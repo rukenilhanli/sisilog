@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sisilog</title>
+    <style>
+        :root {
+            --bg-color: #f7e1d7;
+            --window-bg: #fff0f5;
+            --border-color: #d8a4b1;
+            --text-main: #6b4226;
+            --text-sub: #8c7355;
+            --btn-bg: #d8a4b1;
+            --btn-hover: #c48f9d;
+            --card-bg: #fff;
+        }
+
+        body.midnight {
+        --bg-color: #1a1a2e;
+        --window-bg: #16213e;
+        --border-color: #0f3460;
+        --text-main: #e94560;
+        --text-sub: #a7a9be;
+        --btn-bg: #0f3460;
+        --btn-hover: #1f4068;
+        --card-bg: #1a1a2e;
+    }
+
+    body.nature {
+        --bg-color: #e3edf7;
+        --window-bg: #f4f9f4;
+        --border-color: #a3c1ad;
+        --text-main: #3b5323;
+        --text-sub: #556b2f;
+        --btn-bg: #8fbc8f;
+        --btn-hover: #6b8e23;
+        --card-bg: #ffffff;
+    }
+
+    body {
+        margin: 0;
+        padding: 20px;
+        background-color: var(--bg-color);
+        font-family: 'Courier New', Courier, monospace;
+        min-height: 100vh;
+        transition: background 0.3s;
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* Üst Bar */
+    .top-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        max-width: 1200px;
+        margin: 0 auto 20px auto;
+        width: 100%;
+        padding: 0 10px;
+        box-sizing: border-box;
+    }
+
+    .theme-selectors {
+        display: flex;
+        gap: 6px;
+    }
+
+    .theme-btn {
+        background: var(--window-bg);
+        border: 2px solid var(--border-color);
+        color: var(--text-main);
+        padding: 5px 10px;
+        font-size: 11px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-family: 'Courier New', Courier, monospace;
+    }
+
+    /* Ana Düzen (3 Sütun) */
+    .main-layout {
+        display: grid;
+        grid-template-columns: 320px 1fr 300px;
+        gap: 20px;
+        max-width: 1200px;
+        margin: 0 auto;
+        width: 100%;
+        box-sizing: border-box;
+        align-items: start;
+    }
+
+    @media (max-width: 950px) {
+        .main-layout {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    /* 1. Sol Sütun: Mesaj Akışı */
+    .left-sidebar {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        max-height: 80vh;
+        overflow-y: auto;
+        padding-right: 5px;
+    }
+
+    .messages-container {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .message-card {
+        background: var(--card-bg);
+        border: 2px dashed var(--border-color);
+        padding: 12px 15px;
+        border-radius: 6px;
+        color: var(--text-main);
+        font-size: 13px;
+        box-shadow: 2px 2px 0px rgba(0,0,0,0.05);
+        text-align: left;
+        word-break: break-word;
+        position: relative;
+    }
+
+    .delete-btn {
+        position: absolute;
+        top: 8px;
+        right: 10px;
+        background: transparent;
+        border: none;
+        color: var(--text-sub);
+        font-size: 16px;
+        cursor: pointer;
+        font-weight: bold;
+        line-height: 1;
+        transition: color 0.2s;
+        z-index: 10;
+    }
+    .delete-btn:hover {
+        color: #ff6b6b;
+    }
+
+    .message-header-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 6px;
+        border-bottom: 1px dashed var(--border-color);
+        padding-bottom: 4px;
+        padding-right: 25px;
+    }
+
+    .msg-avatar {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        border: 1px solid var(--border-color);
+        object-fit: cover;
+        background: var(--window-bg);
+    }
+
+    .message-author {
+        font-weight: 900 !important;
+        font-size: 13px !important;
+        color: var(--text-main) !important;
+        letter-spacing: 0.5px;
+    }
+
+    .message-body-text {
+        font-size: 13px;
+        color: var(--text-main);
+        margin: 4px 0;
+    }
+
+    .message-footer {
+        display: flex;
+        justify-content: flex-end;
+        font-size: 10px;
+        color: var(--text-sub);
+        margin-top: 4px;
+    }
+
+    /* 2. Orta Sütun: Sisilog Formu */
+    .center-content {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .window {
+        width: 100%;
+        max-width: 420px;
+        background: var(--window-bg);
+        border: 3px solid var(--border-color);
+        border-radius: 8px;
+        box-shadow: 5px 5px 0px rgba(0,0,0,0.1);
+        overflow: hidden;
+    }
+
+    .window-header {
+        background: var(--border-color);
+        padding: 8px 12px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        display: inline-block;
+    }
+    .dot-red { background: #ff6b6b; }
+    .dot-yellow { background: #feca57; }
+    .dot-green { background: #1dd1a1; }
+
+    .window-title {
+        margin-left: 10px;
+        font-size: 12px;
+        color: #fff;
+        font-weight: bold;
+    }
+
+    .window-body {
+        padding: 25px 20px;
+        text-align: center;
+    }
+
+    h2 {
+        color: var(--text-main);
+        font-size: 20px;
+        margin-bottom: 5px;
+    }
+
+    p {
+        color: var(--text-sub);
+        font-size: 13px;
+        margin-bottom: 15px;
+    }
+
+    .message-form {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    input[type="text"] {
+        width: 100%;
+        padding: 8px 10px;
+        box-sizing: border-box;
+        border: 2px solid var(--border-color);
+        border-radius: 4px;
+        background: var(--card-bg);
+        font-family: 'Courier New', Courier, monospace;
+        font-size: 12px;
+        color: var(--text-main);
+        outline: none;
+    }
+
+    textarea {
+        width: 100%;
+        height: 80px;
+        padding: 10px;
+        box-sizing: border-box;
+        border: 2px solid var(--border-color);
+        border-radius: 4px;
+        background: var(--card-bg);
+        font-family: 'Courier New', Courier, monospace;
+        font-size: 13px;
+        color: var(--text-main);
+        resize: none;
+        outline: none;
+    }
+
+    button.action-btn {
+        background-color: var(--btn-bg);
+        color: white;
+        border: none;
+        padding: 10px;
+        border-radius: 4px;
+        font-family: 'Courier New', Courier, monospace;
+        font-weight: bold;
+        font-size: 13px;
+        cursor: pointer;
+        box-shadow: 2px 2px 0px rgba(0,0,0,0.1);
+        transition: background 0.2s;
+    }
+
+    button.action-btn:hover {
+        background-color: var(--btn-hover);
+    }
+
+    /* 3. Sağ Sütun: Müzik Çalar ve Hava Durumu */
+    .right-sidebar {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .widget-box {
+        background: var(--window-bg);
+        border: 2px solid var(--border-color);
+        border-radius: 8px;
+        padding: 15px;
+        box-shadow: 3px 3px 0px rgba(0,0,0,0.05);
+    }
+
+    /* Müzik Çalar (Tamamen Ortalanmış & Durduruldu yazısı yok) */
+    .music-player h3 {
+        margin: 0 0 10px 0;
+        font-size: 13px;
+        color: var(--text-main);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .song-info {
+        text-align: center;
+        margin-bottom: 12px;
+    }
+
+    .song-title {
+        font-size: 12px;
+        color: var(--text-main);
+        font-weight: bold;
+    }
+
+    .song-artist {
+        font-size: 10px;
+        color: var(--text-sub);
+        margin-top: 2px;
+    }
+
+    .player-controls {
+        display: flex;
+        align-items: center;
+        justify-content: center; /* Buton tam ortalandı */
+        margin-top: 5px;
+    }
+
+    .play-btn {
+        background: var(--btn-bg);
+        color: white;
+        border: none;
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        cursor: pointer;
+        font-size: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 2px 2px 0px rgba(0,0,0,0.1);
+        transition: transform 0.1s, background 0.2s;
+    }
+
+    .play-btn:active {
+        transform: scale(0.95);
+    }
+
+    /* Hava Durumu */
+    .weather-box h3 {
+        margin: 0 0 8px 0;
+        font-size: 13px;
+        color: var(--text-main);
+    }
+
+    .weather-info {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: var(--text-main);
+        font-size: 12px;
+    }
+
+    .weather-temp {
+        font-size: 18px;
+        font-weight: bold;
+    }
+</style>
+
+
+<!-- Üst Kontrol Barı -->
+<div class="top-bar">
+    <div class="theme-selectors">
+        <button class="theme-btn" onclick="setTheme('pastel')">Cozy</button>
+        <button class="theme-btn" onclick="setTheme('midnight')">Midnight</button>
+        <button class="theme-btn" onclick="setTheme('nature')">Nature</button>
+    </div>
+    <div style="font-size: 12px; color: var(--text-sub);">✨ sisilog.workspace</div>
+</div>
+
+<!-- 3 Sütunlu Ana Düzen -->
+<div class="main-layout">
+    
+    <!-- SOL: Mesaj Akışı -->
+    <div class="left-sidebar">
+        <div style="font-size: 12px; font-weight: bold; color: var(--text-main); margin-bottom: 5px;">📜 Akış & Yankılar</div>
+        <div class="messages-container" id="mesajlarListesi">
+            <!-- JavaScript ile doldurulacak -->
+        </div>
+    </div>
+
+    <!-- ORTA: Sisilog Ana Ekranı -->
+    <div class="center-content">
+        <div class="window">
+            <div class="window-header">
+                <span class="dot dot-red"></span>
+                <span class="dot dot-yellow"></span>
+                <span class="dot dot-green"></span>
+                <span class="window-title">sisilog.exe</span>
+            </div>
+            <div class="window-body">
+                <h2>Sisilog</h2>
+                <p>Bugün buraya ne bırakmak istersin?</p>
+                
+                <div class="message-form">
+                    <input type="text" id="yazarInput" placeholder="İsim (Boş bırakırsan Anonim)">
+                    <textarea id="mesajInput" placeholder="Sessiz yankını buraya yaz..."></textarea>
+                    <button id="birakBtn" class="action-btn" type="button">Bırak</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SAĞ: Müzik Çalar ve Hava Durumu -->
+    <div class="right-sidebar">
+        
+        <!-- Tek ve Kesintisiz Müzik Çalar -->
+        <div class="widget-box music-player">
+            <h3>🎧 Lo-Fi Müzik Çalar</h3>
+            <div class="song-info">
+                <div class="song-title" id="songTitle">Coffee Beans & Code</div>
+                <div class="song-artist">Lofi Study Beats</div>
+            </div>
+            <div class="player-controls">
+                <button class="play-btn" id="playBtn" onclick="togglePlay()">▶</button>
+            </div>
+            <!-- Uzun Kesintisiz Akış Kaynağı -->
+            <audio id="lofiAudio" src="https://commondatastorage.googleapis.com/codeskulptor-assets/Epoq-Lepidoptera.ogg" loop preload="auto"></audio>
+        </div>
+
+        <!-- Günlük Hava Durumu -->
+        <div class="widget-box weather-box">
+            <h3>🌤️ Günlük Hava Durumu</h3>
+            <div class="weather-info">
+                <div>
+                    <div style="font-weight: bold;">Diyarbakır</div>
+                    <div style="font-size: 11px; color: var(--text-sub);">Hafif Esintili & Bulutlu</div>
+                </div>
+                <div class="weather-temp">18°C</div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    // Tema Değiştirme
+    function setTheme(theme) {
+        document.body.className = '';
+        if (theme !== 'pastel') {
+            document.body.classList.add(theme);
+        }
+        localStorage.setItem('sisilog_theme', theme);
+    }
+
+    const savedTheme = localStorage.getItem('sisilog_theme');
+    if (savedTheme) setTheme(savedTheme);
+
+    // Müzik Çalar Kontrolü (Durduruldu yazısı kaldırıldı, buton ortada)
+    const audio = document.getElementById('lofiAudio');
+    const playBtn = document.getElementById('playBtn');
+    let isPlaying = false;
+
+    function togglePlay() {
+        if (isPlaying) {
+            audio.pause();
+            playBtn.textContent = '▶';
+            isPlaying = false;
+        } else {
+            audio.play().then(() => {
+                playBtn.textContent = '⏸';
+                isPlaying = true;
+            }).catch(e => {
+                console.log("Ses oynatma hatası:", e);
+            });
+        }
+    }
+
+    // Mesaj Gönderme ve Yerel Hafıza
+    const mesajInput = document.getElementById('mesajInput');
+    const yazarInput = document.getElementById('yazarInput');
+    const birakBtn = document.getElementById('birakBtn');
+    const mesajlarListesi = document.getElementById('mesajlarListesi');
+
+    function mesajlariGetir() {
+        const kayitliMesajlar = JSON.parse(localStorage.getItem('sisilog_mesajlar')) || [];
+        
+        mesajlarListesi.innerHTML = '';
+        if (kayitliMesajlar.length === 0) {
+            mesajlarListesi.innerHTML = `<div style="font-size: 11px; color: var(--text-sub); text-align: center; font-style: italic;">Henüz yankı yok...</div>`;
+            return;
+        }
+
+        kayitliMesajlar.forEach(item => {
+            const card = document.createElement('div');
+            card.className = 'message-card';
+            card.innerHTML = `
+                <button class="delete-btn" onclick="mesajSil(${item.id})" title="Yankıyı Sil">×</button>
+                <div class="message-header-row">
+                    <img src="https://api.dicebear.com/7.x/pixel-art/svg?seed=${item.yazar}" alt="avatar" class="msg-avatar">
+                    <span class="message-author">${escapeHtml(item.yazar)}</span>
+                </div>
+                <div class="message-body-text">${escapeHtml(item.icerik)}</div>
+                <div class="message-footer">
+                    <span>${item.tarih}</span>
+                </div>
+            `;
+            mesajlarListesi.appendChild(card);
+        });
+    }
+
+    // Mesaj Silme Fonksiyonu
+    function mesajSil(id) {
+        let kayitliMesajlar = JSON.parse(localStorage.getItem('sisilog_mesajlar')) || [];
+        kayitliMesajlar = kayitliMesajlar.filter(item => item.id !== id);
+        localStorage.setItem('sisilog_mesajlar', JSON.stringify(kayitliMesajlar));
+        mesajlariGetir();
+    }
+
+    birakBtn.addEventListener('click', () => {
+        const icerik = mesajInput.value.trim();
+        const yazarInputVal = yazarInput.value.trim();
+        const yazar = yazarInputVal !== '' ? yazarInputVal : 'Anonim Yolcu';
+
+        if (!icerik) return;
+
+        const yeniYanki = {
+            id: Date.now(),
+            icerik: icerik,
+            yazar: yazar,
+            tarih: new Date().toLocaleDateString('tr-TR')
+        };
+
+        let kayitliMesajlar = JSON.parse(localStorage.getItem('sisilog_mesajlar')) || [];
+        kayitliMesajlar.unshift(yeniYanki);
+        
+        localStorage.setItem('sisilog_mesajlar', JSON.stringify(kayitliMesajlar));
+
+        mesajInput.value = '';
+        yazarInput.value = '';
+        mesajlariGetir();
+    });
+
+    // HTML koruması (Güvenlik için)
+    function escapeHtml(text) {
+        const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
+        return text.replace(/[&<>"']/g, m => map[m]);
+    }
+
+    mesajlariGetir();
+</script>
+
+</body>
+</html>
